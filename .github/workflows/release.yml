@@ -1,0 +1,43 @@
+name: Publicar nueva versión de NapoFarma
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  create-release:
+    name: Crear Release en GitHub
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Extraer información del tag
+        id: tag_info
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Crear GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag_info.outputs.tag }}
+          name: "NapoFarma ${{ steps.tag_info.outputs.tag }}"
+          body: |
+            ## NapoFarma ${{ steps.tag_info.outputs.tag }}
+
+            ### Descargas disponibles
+
+            | Plataforma | Archivo |
+            |------------|---------|
+            | 🐧 Linux   | `NapoFarma_${{ steps.tag_info.outputs.tag }}_linux.deb` / `.rpm` / `.AppImage` |
+            | 🪟 Windows | `NapoFarma_${{ steps.tag_info.outputs.tag }}_windows.exe` / `.msi` |
+
+            Consulta el [README](https://github.com/${{ github.repository }}#readme) para instrucciones de instalación.
+          draft: false
+          prerelease: false
